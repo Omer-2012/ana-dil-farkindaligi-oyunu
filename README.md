@@ -1,2 +1,3 @@
-# ana-dil-farkindaligi-oyunu
-Ana Dil Farkındalığı mobil oyunu
+# Ana Dil Farkındalığı Oyunu
+
+Gündelik konuşmada Türkçe sözcük tercihlerini farkındalık temelli inceleyen mobil oyun.

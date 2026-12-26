@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ana Dil Farkındalığı</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin:0; min-height:100vh; display:flex; justify-content:center; background:#e2e8f0; font-family:Arial,sans-serif; color:#1e293b; }
+    .app { width:min(412px,100vw); min-height:100vh; background:#fafaf9; display:flex; flex-direction:column; }
+    header { height:68px; padding:12px 20px; background:#fff; border-bottom:1px solid #e2e8f0; display:flex; align-items:center; gap:10px; }
+    .logo { width:40px; height:40px; border-radius:12px; background:#0f766e; color:#fff; display:grid; place-items:center; font-weight:800; }
+    header b { display:block; color:#0f766e; font-size:11px; letter-spacing:1px; }
+    header span { font-size:14px; font-weight:700; }
+    main { flex:1; padding:20px; overflow:auto; }
+    .hidden { display:none !important; }
+    .hero { border-radius:24px; padding:24px; color:#fff; background:linear-gradient(135deg,#0f172a,#134e4a); }
+    .hero small { color:#99f6e4; font-weight:700; }
+    .hero h1 { margin:12px 0 8px; font-size:21px; }
+    .hero p { margin:0; color:#e2e8f0; line-height:1.6; font-size:14px; }
+    .card { background:#fff; border:1px solid #e2e8f0; border-radius:18px; padding:16px; margin-top:14px; }
+    .cats { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px; }
+    .cat { border:1px solid #cbd5e1; border-radius:14px; background:#fff; padding:12px; text-align:left; color:#334155; font-weight:700; cursor:pointer; }
+    .cat.active { border:2px solid #0d9488; background:#f0fdfa; color:#0f766e; }
+    .cat.all { grid-column:1/-1; }
+    .start { width:100%; border:0; border-radius:16px; padding:16px; background:#0f172a; color:#fff; font-weight:800; font-size:16px; cursor:pointer; }
+    .bottom { margin-top:16px; }
+    .topline { display:flex; justify-content:space-between; align-items:center; font-size:12px; font-weight:700; }
+    .progress { height:8px; background:#e2e8f0; border-radius:99px; overflow:hidden; margin:8px 0 14px; }
+    .progress div { height:100%; background:#14b8a6; transition:.3s; }
+    .context { background:#fff; border:1px solid #e2e8f0; border-radius:16px; padding:14px; margin-bottom:12px; }
+    .context small { color:#0f766e; font-weight:800; }
+    .context p { margin:5px 0 0; font-size:13px; line-height:1.5; }
+    .option { width:100%; min-height:82px; margin:8px 0; border:2px solid #e2e8f0; border-radius:16px; background:#fff; padding:14px; display:flex; gap:12px; align-items:flex-start; text-align:left; cursor:pointer; color:#1e293b; }
+    .letter { width:32px; height:32px; border-radius:10px; background:#f1f5f9; display:grid; place-items:center; flex:none; font-weight:800; }
+    .text { font-size:15px; line-height:1.5; }
+    .option:disabled { cursor:default; }
+    .option.chosen-turkish { border-color:#0d9488; background:#f0fdfa; }
+    .option.chosen-foreign { border-color:#d97706; background:#fffbeb; }
+    .option.muted { opacity:.65; }
+    mark { background:transparent; font-weight:800; text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:4px; }
+    .feedback { margin-top:12px; border-radius:18px; border:1px solid #99f6e4; background:#f0fdfa; padding:14px; }
+    .feedback h3 { margin:0 0 10px; font-size:14px; }
+    .pair { display:flex; justify-content:space-between; align-items:center; background:#fff; border-radius:12px; padding:12px; }
+    .pair small { display:block; color:#64748b; }
+    .pair b { display:block; margin-top:3px; }
+    .pair .turk { color:#0f766e; text-align:right; }
+    .feedback p { font-size:12px; line-height:1.5; color:#475569; }
+    .next { width:100%; border:0; border-radius:16px; padding:14px; margin-top:14px; background:#0f172a; color:#fff; font-weight:800; }
+    .summary { text-align:center; border-radius:22px; padding:22px; color:#fff; background:linear-gradient(135deg,#0f766e,#0f172a); }
+    .word-list { margin-top:10px; max-height:390px; overflow:auto; }
+    .word-row { display:flex; justify-content:space-between; align-items:center; background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:10px; margin:6px 0; font-size:12px; }
+    .word-row b { color:#0f766e; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header><div class="logo">SÖZ</div><div><b>SÖZ VARLIĞI</b><span>Ana Dil Farkındalığı</span></div></header>
+    <main id="intro">
+      <section class="hero">
+        <small>BAĞLAMSAL CÜMLE TERCIHİ</small>
+        <h1>Ana Dil Farkındalığı: Gündelik Konuşmada Türkçe Tercihi</h1>
+        <p>Günlük konuşmada hangisini söylerdin? İki doğal cümleden kendi diline yakın olanı seç ve sözcüklerin Türkçe karşılıklarını keşfet.</p>
+      </section>
+      <section class="card">
+        <b style="font-size:12px;color:#64748b">İLETİŞİM ALANI SEÇ</b>
+        <div class="cats" id="cats"></div>
+      </section>
+      <div class="bottom"><button class="start" id="start">Uygulamayı Başlat</button></div>
+    </main>
+    <main id="question" class="hidden">
+      <div class="topline"><span id="cat" style="color:#0f766e"></span><span id="progressText"></span></div>
+      <div class="progress"><div id="progressBar"></div></div>
+      <section class="context"><small>GÜNLÜK KONUŞMA BAĞLAMI</small><p id="context"></p></section>
+      <div id="options"></div>
+      <section id="feedback" class="feedback hidden"></section>
+      <button id="next" class="next hidden">Sonraki Soru</button>
+    </main>
+    <main id="summary" class="hidden">
+      <section class="summary"><div style="font-size:28px">✦</div><h2>Oturum Tamamlandı!</h2><p id="summaryText" style="font-size:13px"></p></section>
+      <section class="card"><b style="font-size:12px;color:#64748b">İNCELENEN SÖZCÜK ÇİFTLERİ</b><div id="wordList" class="word-list"></div></section>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px" class="bottom">
+        <button class="start" id="restart">Yeniden Başla</button>
+        <button class="start" id="categories" style="background:#fff;color:#334155;border:1px solid #cbd5e1">Kategori Seç</button>
+      </div>
+    </main>
+  </div>
+<script>
+const data=[
+["Sosyal İletişim","Ertesi gün yapacağın planlı bir buluşmadan söz ederken hangisini kurarsın?","Yarın öğleden sonra önemli bir randevum var.","Yarın öğleden sonra önemli bir görüşmem var.","randevum","görüşmem","Randevu","Görüşme","Fransızca","Planlı buluşma için “görüşme” veya “buluşma” kullanılabilir."],
+["Sosyal İletişim","Yeni tanıştığın birinin sıcakkanlı davranışlarını anlatırken hangisini söylersin?","Yeni tanıştığımız arkadaşımız çok sempatik biri.","Yeni tanıştığımız arkadaşımız çok sevimli biri.","sempatik","sevimli","Sempatik","Sevimli","Fransızca","Sıcak ve içten kişiler için “sevimli” veya “cana yakın” kullanılabilir."],
+["Sosyal İletişim","Bir olayın ince noktalarını ele alacağını belirtirken hangisini kullanırsın?","Bu konunun bütün detaylarını yarın konuşuruz.","Bu konunun bütün ayrıntılarını yarın konuşuruz.","detaylarını","ayrıntılarını","Detay","Ayrıntı","Fransızca","Bir bütünün ögeleri için “ayrıntı” sözcüğü anlamı karşılar."],
+["Sosyal İletişim","Anlık gelişen bir buluşmayı anlatırken hangi cümleyi seçersin?","Hafta sonu buluşmamız tamamen spontane gelişti.","Hafta sonu buluşmamız tamamen kendiliğinden gelişti.","spontane","kendiliğinden","Spontane","Kendiliğinden","Fransızca","Önceden tasarlanmadan gerçekleşen durum için “kendiliğinden” kullanılır."],
+["Sosyal İletişim","Başka isteğin olmadığını ifade ederken hangisini söylersin?","Bugün için ekstra bir isteğim bulunmuyor.","Bugün için fazladan bir isteğim bulunmuyor.","ekstra","fazladan","Ekstra","Fazladan","Fransızca","Ek olarak sunulan durumlar için “fazladan” veya “ek” kullanılabilir."],
+["Sosyal İletişim","Taklit olmayan bir fikri överken hangi ifadeyi tercih edersin?","Arkadaşımızın proje için sunduğu fikir oldukça orijinal.","Arkadaşımızın proje için sunduğu fikir oldukça özgün.","orijinal","özgün","Orijinal","Özgün","Fransızca","Taklit olmayan düşünce ve eserler için “özgün” sözcüğü önerilir."],
+["Dijital Ortam","Görüntülü çevrim içi buluşmayı duyururken hangisini söylersin?","Bugünkü toplantıyı online olarak yapacağız.","Bugünkü toplantıyı çevrim içi olarak yapacağız.","online","çevrim içi","Online","Çevrim içi","İngilizce","Ağ üzerinden yapılan görüşmeler için “çevrim içi” kullanılır."],
+["Dijital Ortam","Bir internet adresini gruba gönderirken hangisini kullanırsın?","Ders notlarının bulunduğu linki gruba attım.","Ders notlarının bulunduğu bağlantıyı gruba attım.","linki","bağlantıyı","Link","Bağlantı","İngilizce","Internet adresleri için “bağlantı” sözcüğü kullanılır."],
+["Dijital Ortam","Paylaşılan bir yazı veya fotoğraftan söz ederken hangi cümleyi kurarsın?","Sosyal medyada paylaştığı son post çok ilgi gördü.","Sosyal medyada paylaştığı son gönderi çok ilgi gördü.","post","gönderi","Post","Gönderi","İngilizce","Sosyal medyada paylaşılan içerik için “gönderi” kullanılır."],
+["Dijital Ortam","Hızla yayılan popüler dijital akımdan bahsederken hangisini söylersin?","Bu şarkı son günlerde sosyal medyada yeni bir trend oldu.","Bu şarkı son günlerde sosyal medyada yeni bir akım oldu.","trend","akım","Trend","Akım","İngilizce","Yaygın yönelim için “akım” veya “eğilim” kullanılabilir."],
+["Dijital Ortam","Bir uygulamanın yeni sürümünü yüklemek gerektiğini belirtirken hangisini kullanırsın?","Uygulamanın düzgün çalışması için son update işlemini yapmalısın.","Uygulamanın düzgün çalışması için son yenileme işlemini yapmalısın.","update","yenileme","Update","Yenileme","İngilizce","Yazılım güncellemeleri için “güncelleme” veya “yenileme” kullanılır."],
+["Dijital Ortam","Üç boyutlu bir müze gezisi anlatırken hangisini seçersin?","Tarih dersinde müzeyi virtual bir tur ile gezdik.","Tarih dersinde müzeyi sanal bir tur ile gezdik.","virtual","sanal","Virtual","Sanal","İngilizce","Bilgisayar ortamında tasarlanan ortamlar için “sanal” kullanılır."],
+["Eğitim & İş","Bir projeyi dinleyicilere aktarırken hangi cümleyi kurarsın?","Yarınki derste projemizle ilgili kısa bir prezantasyon yapacağım.","Yarınki derste projemizle ilgili kısa bir sunuş yapacağım.","prezantasyon","sunuş","Prezantasyon","Sunuş","Fransızca","Bir konuyu dinleyicilere aktarmak için “sunuş” kullanılır."],
+["Eğitim & İş","Bir yarışmanın değerlendirme esaslarını anlatırken hangisini kullanırsın?","Bu yarışmanın değerlendirme kriterleri açıklandı.","Bu yarışmanın değerlendirme ölçütleri açıklandı.","kriterleri","ölçütleri","Kriter","Ölçüt","Fransızca","Değerlendirme ilkesi anlamında “ölçüt” kullanılır."],
+["Eğitim & İş","Ders çalışmak için içsel isteğe ihtiyaç duyduğunu belirtirken hangisini söylersin?","Sınava hazırlanırken yüksek bir motivasyona ihtiyacım var.","Sınava hazırlanırken yüksek bir güdülenmeye ihtiyacım var.","motivasyona","güdülenmeye","Motivasyon","Güdülenme","Fransızca","Bir amaca doğru harekete geçiren iç güç için “güdülenme” önerilir."],
+["Eğitim & İş","Bir öğrencinin veya sporcunun başarı düzeyini değerlendirirken hangisini seçersin?","Takımımız bu dönem çok yüksek bir performans sergiledi.","Takımımız bu dönem çok yüksek bir başarım sergiledi.","performans","başarım","Performans","Başarım","Fransızca","Bir görevin yerine getirilme düzeyi için “başarım” kullanılır."],
+["Eğitim & İş","Başvuru dosyasına resmi evrak eklediğini söylerken hangisini kurarsın?","Başvuru için gerekli tüm dokümanları dosyaya ekledim.","Başvuru için gerekli tüm belgeleri dosyaya ekledim.","dokümanları","belgeleri","Doküman","Belge","Fransızca","Resmi yazı, kayıt veya evrak için “belge” kullanılabilir."],
+["Eğitim & İş","Bir yazının hatalarını düzelteceğini söylerken hangisini söylersin?","Raporun sonuç bölümünde küçük bir revize yapmamız gerekiyor.","Raporun sonuç bölümünde küçük bir düzeltme yapmamız gerekiyor.","revize","düzeltme","Revize","Düzeltme","Fransızca","Bir metni gözden geçirip iyileştirmek için “düzeltme” kullanılabilir."],
+["Duygu & Düşünce","Karşımızdakini anlamaya çalışmamız gerektiğini söylerken hangisini kullanırsın?","Olaylara biraz daha empati kurarak yaklaşmalısın.","Olaylara biraz daha duygudaşlık kurarak yaklaşmalısın.","empati","duygudaşlık","Empati","Duygudaşlık","Fransızca","Başkalarının duygularını anlama becerisi için “duygudaşlık” önerilir."],
+["Duygu & Düşünce","Beklenmedik durum karşısındaki korkuyu anlatırken hangisini söylersin?","Beklenmedik sesi duyunca kısa süreli bir panik yaşadık.","Beklenmedik sesi duyunca kısa süreli bir ürkü yaşadık.","panik","ürkü","Panik","Ürkü","Fransızca","Ani korku ve telaş hali için “ürkü” sözcüğü kullanılabilir."],
+["Duygu & Düşünce","Sınav öncesindeki ruhsal gerginliği ifade ederken hangi cümleyi seçersin?","Sınav yaklaştıkça üzerimdeki stres artıyor.","Sınav yaklaştıkça üzerimdeki gerilim artıyor.","stres","gerilim","Stres","Gerilim","İngilizce","Zorlayıcı durumlarda hissedilen baskı için “gerilim” kullanılabilir."],
+["Duygu & Düşünce","Yersiz yetersizlik duygusunu anlatırken hangisini kullanırsın?","Başkalarıyla kendini kıyaslayıp yersiz bir komplekse kapılma.","Başkalarıyla kendini kıyaslayıp yersiz bir karmaşaya kapılma.","komplekse","karmaşaya","Kompleks","Karmaşa","Fransızca","İçsel duygu ve düşünce karmaşası için “karmaşa” kullanılabilir."],
+["Duygu & Düşünce","Geleceğe geniş bakış açısına sahip birinden söz ederken hangisini söylersin?","Genç girişimcinin geleceğe dair çok geniş bir vizyonu var.","Genç girişimcinin geleceğe dair çok geniş bir ufku var.","vizyonu","ufku","Vizyon","Ufuk","Fransızca","İleri görüşlülük anlamında “ufuk” veya “uz görüş” kullanılabilir."],
+["Duygu & Düşünce","Farklı görüşlere anlayışla yaklaşmanın önemini vurgularken hangisini kurarsın?","Farklı düşüncelere karşı her zaman tolerans göstermeliyiz.","Farklı düşüncelere karşı her zaman hoşgörü göstermeliyiz.","tolerans","hoşgörü","Tolerans","Hoşgörü","Fransızca","Anlayışla karşılama ve hoş görme için “hoşgörü” sözcüğü kullanılabilir."]
+].map((q,i)=>({id:i+1,category:q[0],context:q[1],foreign:q[2],turkish:q[3],foreignWord:q[4],turkishWord:q[5],foreignBase:q[6],turkishBase:q[7],origin:q[8],note:q[9]}));
+
+let category="Tümü", questions=[], index=0, reviewed=[];
+const $=id=>document.getElementById(id);
+function cats(){
+ const names=["Tümü","Sosyal İletişim","Dijital Ortam","Eğitim & İş","Duygu & Düşünce"];
+ $("cats").innerHTML="";
+ names.forEach(name=>{
+  const n=name==="Tümü"?24:data.filter(q=>q.category===name).length;
+  const b=document.createElement("button"); b.className="cat"+(name==="Tümü"?" all":"")+((category===name)?" active":"");
+  b.textContent=name==="Tümü"?`Tümü (Karışık Akış) — ${n} soru`:`${name} — ${n} soru`;
+  b.onclick=()=>{category=name;cats()};
+  $("cats").appendChild(b);
+ });
+}
+function shuffle(a){let x=[...a];for(let i=x.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]]}return x}
+function start(){questions=category==="Tümü"?shuffle(data):data.filter(q=>q.category===category);index=0;reviewed=[];$("intro").classList.add("hidden");$("summary").classList.add("hidden");$("question").classList.remove("hidden");render()}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]))}
+function highlighted(s,w){const r=new RegExp(`(${w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")})`,"gi");return escapeHtml(s).replace(r,"<mark>$1</mark>")}
+function render(){
+ const q=questions[index];$("cat").textContent=q.category;$("progressText").textContent=`Soru ${index+1} / ${questions.length}`;$("progressBar").style.width=`${((index+1)/questions.length*100)}%`;$("context").textContent=q.context;$("feedback").classList.add("hidden");$("next").classList.add("hidden");
+ const opts=Math.random()<.5?[["turkish",q.turkish,q.turkishWord],["foreign",q.foreign,q.foreignWord]]:[["foreign",q.foreign,q.foreignWord],["turkish",q.turkish,q.turkishWord]];
+ $("options").innerHTML="";
+ opts.forEach((o,i)=>{const b=document.createElement("button");b.className="option";b.dataset.type=o[0];b.innerHTML=`<span class="letter">${i===0?"A":"B"}</span><span class="text">“${o[1]}”</span>`;b.onclick=()=>answer(o[0],b,o[2]);$("options").appendChild(b)});
+}
+function answer(type,clicked,word){
+ if($("next").classList.contains("hidden")===false)return;
+ const q=questions[index];reviewed.push(q);
+ document.querySelectorAll(".option").forEach(b=>{
+  b.disabled=true;b.classList.remove("muted");
+  const isTur=b.dataset.type==="turkish";b.querySelector(".text").innerHTML="“"+highlighted(isTur?q.turkish:q.foreign,isTur?q.turkishWord:q.foreignWord)+"”";
+  if(isTur)b.classList.add("chosen-turkish");else if(b===clicked)b.classList.add("chosen-foreign");else b.classList.add("muted");
+ });
+ const fb=$("feedback");fb.classList.remove("hidden");
+ fb.innerHTML=`<h3>${type==="turkish"?`Türkçe “${q.turkishBase}” karşılığını tercih ettin.`:`“${q.foreignBase}” yerine Türkçe “${q.turkishBase}” karşılığı önerilir.`}</h3>
+ <div class="pair"><div><small>Yabancı Kökenli</small><b>${q.foreignBase}</b><small>${q.origin}</small></div><div>→</div><div class="turk"><small>TDK Türkçe Karşılık</small><b>${q.turkishBase}</b><small>Türkçe</small></div></div><p>${q.note}</p>`;
+ $("next").classList.remove("hidden");$("next").textContent=index===questions.length-1?"Sözcük Özetini Gör":"Sonraki Soru";
+}
+function next(){if(index<questions.length-1){index++;render()}else summary()}
+function summary(){
+ $("question").classList.add("hidden");$("summary").classList.remove("hidden");
+ $("summaryText").textContent=`${category==="Tümü"?"Tüm iletişim alanlarından":category+" alanından"} ${reviewed.length} bağlamsal cümle çifti incelendi.`;
+ $("wordList").innerHTML=reviewed.map((q,i)=>`<div class="word-row"><span>${i+1}. ${q.foreignBase}</span><span>→</span><b>${q.turkishBase}</b></div>`).join("");
+}
+function home(){ $("question").classList.add("hidden");$("summary").classList.add("hidden");$("intro").classList.remove("hidden");cats()}
+$("start").onclick=start;$("next").onclick=next;$("restart").onclick=start;$("categories").onclick=home;
+cats();
+</script>
+</body>
+</html>
